@@ -1,9 +1,17 @@
 from app.core.security import hash_password
+from app.db.database import database
 from app.models.user import User
 
 
 async def register_user(user: User):
+    existing_user = await database.users.find_one({"email": user.email})
+
+    if existing_user:
+        return {"message": "Email already registered"}
+
     user.password = hash_password(user.password)
+
+    await database.users.insert_one(user.model_dump())
 
     return {
         "message": "User registered successfully",
